@@ -23,10 +23,13 @@ function mapearLinhaParaEnvio(linha) {
   return linhaMapeada
 }
 
-export function enviarPlanilhaValidada({ arquivoNome, linhasValidas, descartadas }) {
+// descartadas e comAviso são contagens do relatório de validação: sem elas o backend
+// calcularia `recebidas` errado e o lote gravaria linhas_com_aviso = 0.
+export function enviarPlanilhaValidada({ arquivoNome, linhasValidas, descartadas, comAviso }) {
   return api.post('/api/uploads/validadas', {
     arquivoNome,
     descartadas,
+    comAviso,
     linhas: linhasValidas.map(mapearLinhaParaEnvio),
   })
 }

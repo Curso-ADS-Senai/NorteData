@@ -7,9 +7,9 @@ serviço gravou.
 
 | | Produção | Local |
 |---|---|---|
-| Health check | `TODO-URL-PYTHON/saude` | <http://localhost:8000/saude> |
-| Swagger UI (testar as rotas) | `TODO-URL-PYTHON/docs` | <http://localhost:8000/docs> |
-| ReDoc (especificação) | `TODO-URL-PYTHON/redoc` | <http://localhost:8000/redoc> |
+| Health check | `https://nortedata-python.onrender.com/saude` | <http://localhost:8000/saude> |
+| Swagger UI (testar as rotas) | `https://nortedata-python.onrender.com/docs` | <http://localhost:8000/docs> |
+| ReDoc (especificação) | `https://nortedata-python.onrender.com/redoc` | <http://localhost:8000/redoc> |
 
 [← Voltar ao README geral](../README.md)
 
@@ -160,7 +160,7 @@ saber se o serviço está no ar.
 | `arquivoNome` | texto | Nome da planilha enviada. Padrão: `"planilha"` |
 | `recebidas` | número | Total de linhas da planilha, boas e ruins |
 | `invalidas` | número | Linhas descartadas pelo front e rejeitadas pelo back-end. Padrão: `0` |
-| `comAviso` | número | Linhas válidas que carregavam algum aviso. Padrão: `0` |
+| `comAviso` | número | Linhas válidas que carregavam algum aviso (ex.: segmento `IND.` corrigido). Vira a coluna `upload_lote.linhas_com_aviso`. Padrão: `0` |
 | `linhas` | lista | As linhas válidas, uma por cliente |
 
 As linhas chegam em **camelCase** (`codigoCliente`), porque é como o Java monta o JSON. A primeira
@@ -244,8 +244,9 @@ título e **marcado como não reconhecido** — a linha é descartada (ver [regr
 descarte](#regras-de-descarte)).
 
 > Esta tabela existe em três lugares: aqui (`SEGMENTOS`), em `UploadValidacaoService.java`
-> (`SEGMENTOS_PADRAO`) e em `src/stores/validacaoPlanilha.js` (`SEGMENTOS_PADRAO`). Mudou em um,
-> mude nos três.
+> (`SEGMENTOS_PADRAO`) e em `src/stores/validacaoPlanilha.js` (`SEGMENTOS_PADRAO`), com **as
+> mesmas 14 chaves** nos três. Mudou em um, mude nos três: sinônimo conhecido só aqui ainda é
+> corrigido no ETL, mas não aparece como desvio no relatório de validação da tela.
 
 ### Serviços
 
@@ -338,9 +339,15 @@ Colunas obrigatórias: `codigo_cliente`, `nome_cliente`, `consultor`, `segmento`
 > `servicos_contratados` está no **meio** da ordem da planilha (índice 6): `COLUNAS[:7]` a manteria
 > e ainda derrubaria `data_contratacao`.
 
-Uma linha descartada não interrompe o lote. Ela vai para a tabela `rejeitadas` com o motivo, e a
-contagem aparece na mensagem final do lote: *"ETL concluído: 33 clientes tratados, 2 linhas
-recusadas na limpeza."*
+Uma linha descartada não interrompe o lote. Ela entra no `DataFrame` `rejeitadas` do
+`ResultadoTransformacao`, com a linha original, o código, o nome e o motivo — **estrutura em
+memória, não tabela do banco**. Só a *contagem* sobrevive ao fim do processo: o `main.py` passa
+`len(res.rejeitadas)` ao `gravar_resultado`, e ela aparece na mensagem final do lote, que é o que
+o dashboard exibe — *"ETL concluído: 33 clientes tratados, 2 linhas recusadas na limpeza."*
+
+O motivo individual, portanto, fica só no log do serviço. É uma limitação conhecida: o relatório
+detalhado que o usuário lê é o do front (`RelatorioValidacao.vue`), gerado antes do envio; esta
+camada é a rede de segurança, e o que ela recusa já deveria ter sido barrado antes.
 
 ### Relatório de qualidade
 

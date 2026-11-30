@@ -10,9 +10,9 @@ Ciência de Dados e Computação em Nuvem.
 
 | Serviço | Endereço de produção |
 |---|---|
-| Aplicação (front-end, Vercel) | `TODO-URL-FRONT` |
-| API (back-end Java) | `TODO-URL-API/api/health` |
-| Serviço de dados (Python) | `TODO-URL-PYTHON/saude` |
+| Aplicação (front-end, Vercel) | `https://norte-data.vercel.app/` |
+| API (back-end Java) | `https://nortedata-api.onrender.com/api/health` |
+| Serviço de dados (Python) | `https://nortedata-python.onrender.com/saude` |
 
 ---
 
@@ -179,7 +179,8 @@ erDiagram
     CONSULTOR {
         bigint id_consultor PK
         varchar nome UK
-        varchar email
+        varchar email UK "nulo: quem vem do ETL não tem"
+        varchar senha "nulo: consultor não autentica"
         varchar telefone
     }
     SERVICO {
@@ -201,7 +202,7 @@ erDiagram
     }
 ```
 
-Três detalhes do schema que explicam decisões do código:
+Quatro detalhes do schema que explicam decisões do código:
 
 - **`segmento` é texto, não chave estrangeira.** Não existe tabela `segmento`: a padronização
   acontece no caminho (`IND.` → `Indústria`), e guardar o texto final basta para agrupar.
@@ -211,6 +212,10 @@ Três detalhes do schema que explicam decisões do código:
 - **`estatistica_lote.resultado` é `TEXT`, não `jsonb`.** O Python insere uma string pronta e o
   Java lê com `rs.getString()` e desserializa com Jackson — `jsonb` exigiria *cast* dos dois
   lados sem ganho nenhum.
+- **`usuarios.email` não tem `UNIQUE` declarado na entidade.** Quem garante que não entram dois
+  iguais é o cadastro (`existsByEmailIgnoreCase` no `AuthService`), e o e-mail é gravado sempre em
+  minúsculo. Como `ddl-auto=validate` não confere restrição de unicidade, o índice no banco é
+  responsabilidade de quem criou a tabela — vale conferir antes de abrir o cadastro para fora.
 
 ### Migrações obrigatórias
 
@@ -288,8 +293,9 @@ cd Backend
 ./mvnw spring-boot:run                 # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-As variáveis `DB_USER`, `DB_PASSWORD` e `JWT_SECRET` precisam estar no ambiente do mesmo shell.
-Confira em <http://localhost:8080/api/health>.
+As variáveis `DB_USER`, `DB_PASSWORD` e `JWT_SECRET` precisam estar no ambiente do mesmo shell
+(os nomes antigos `DB_USERNAME` e `JWT_SECRET_BASE64` continuam valendo como *fallback*, para não
+quebrar quem já tem o shell configurado). Confira em <http://localhost:8080/api/health>.
 
 ### 3. Front-end — porta 5173
 
@@ -314,8 +320,8 @@ idempotente — não sobrescreve a senha de um admin existente.
 |---|---|---|
 | Front-end (`.env` na raiz) | `VITE_API_URL` | Raiz da API, **sem** `/api` no fim — os services já escrevem o prefixo |
 | Back-end | `DB_URL` | URL JDBC completa. Padrão: o servidor Azure do projeto |
-| | `DB_USER`, `DB_PASSWORD` | Credenciais do PostgreSQL |
-| | `JWT_SECRET` | Segredo que assina o token (mínimo 32 bytes). Aceita Base64 ou texto puro |
+| | `DB_USER`, `DB_PASSWORD` | Credenciais do PostgreSQL. `DB_USER` tem `DB_USERNAME` como *fallback* |
+| | `JWT_SECRET` | Segredo que assina o token (mínimo 32 bytes). Aceita Base64 ou texto puro; tem `JWT_SECRET_BASE64` como *fallback* |
 | | `JWT_EXPIRATION_MINUTES` | Validade do token. Padrão: 60 |
 | | `CORS_ORIGINS` | Origens liberadas, separadas por vírgula. Padrão: `http://localhost:5173` |
 | | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Criam o primeiro administrador. Vazias = seed não roda |
@@ -343,6 +349,8 @@ isso ficam sempre com os campos de senha vazios.
 | `POST` | `/api/auth/register` | Público |
 | `POST` | `/api/auth/login` | Público |
 | `GET` | `/api/auth/me` | Autenticado |
+| `GET` | `/api/publico` | Público (rota de teste das aulas 10/11) |
+| `GET` | `/api/privado` | Autenticado (rota de teste: confirma que o JWT chegou) |
 | `GET` | `/api/admin/usuarios?status=` | **ADMIN** |
 | `PATCH` | `/api/admin/usuarios/{id}/status` | **ADMIN** |
 | `POST` | `/api/uploads/validadas` | Autenticado |

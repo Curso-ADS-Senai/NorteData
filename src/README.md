@@ -7,7 +7,7 @@ acompanha a carteira em um dashboard de leitura rápida.
 
 | | Endereço |
 |---|---|
-| Produção (Vercel) | `TODO-URL-FRONT` |
+| Produção (Vercel) | `https://norte-data.vercel.app/` |
 | Desenvolvimento | <http://localhost:5173> |
 
 [← Voltar ao README geral](../README.md)
@@ -50,7 +50,9 @@ acompanha a carteira em um dashboard de leitura rápida.
 | Tailwind CSS | 4 | Estilização por classes utilitárias | <https://tailwindcss.com> |
 
 Tailwind entra pelo plugin oficial do Vite (`@tailwindcss/vite`), sem `tailwind.config.js` nem
-PostCSS: a configuração vive no próprio `src/style.css`.
+PostCSS. O `src/style.css` tem só três linhas úteis: o `@import "tailwindcss"` e os dois `@source`
+que dizem onde procurar classes (`src/**/*.vue` e o `index.html` da raiz). Não há tema, variável
+de cor nem `@layer` customizado — as cores saem direto da paleta padrão do Tailwind, nas classes.
 
 ## O que esta camada faz
 
@@ -73,8 +75,8 @@ embutida em um bundle JavaScript é pública por definição.
 
 A validação do front-end existe por **usabilidade**, não por segurança:
 
-- **Resposta imediata.** O usuário vê os 38 problemas da planilha em menos de um segundo, sem
-  esperar ida e volta ao servidor.
+- **Resposta imediata.** O usuário vê todos os problemas da planilha em menos de um segundo, sem
+  esperar ida e volta ao servidor — na planilha de teste, 38 linhas conferidas de uma vez.
 - **Erro compreensível e localizado.** Cada mensagem diz a linha do Excel, a coluna e o que
   esperar: `Nível "E" fora do padrão (esperado A, B ou C)`.
 - **Prevenção de erro.** O botão de envio fica desabilitado quando não há nenhuma linha
@@ -103,8 +105,10 @@ terceira protege o banco de dados contra qualquer coisa que tenha escapado.
 
 > **Atenção à manutenção:** a tabela de segmentos aparece em `src/stores/validacaoPlanilha.js`
 > (`SEGMENTOS_PADRAO`), em `UploadValidacaoService.java` (`SEGMENTOS_PADRAO`) e em
-> `analytics-python/limpeza.py` (`SEGMENTOS`). Mudou em um, mude nos três — senão uma linha passa
-> por uma camada e é recusada na seguinte.
+> `analytics-python/limpeza.py` (`SEGMENTOS`). As três têm **as mesmas 14 chaves** para os 6
+> segmentos oficiais, e precisam continuar assim. Sinônimo que só uma camada conhece não derruba
+> a linha — o ETL corrige no fim —, mas desaparece do relatório de validação: o usuário não vê o
+> desvio que o sistema corrigiu. Mudou em um, mude nos três.
 
 ## Arquitetura
 
@@ -137,18 +141,19 @@ Duas variações conscientes do caminho `View → Store → Service → API`:
 src/
 ├── main.js                       # cria o app, registra Pinia (com o plugin de persistência) e o Router
 ├── App.vue                       # só o <router-view />
-├── style.css                     # import do Tailwind e tokens de cor do tema
+├── style.css                     # import do Tailwind + os dois @source de varredura
 ├── router/
 │   └── index.js                  # 14 rotas + guarda de navegação
 ├── stores/
 │   ├── auth.js                   # sessão: token e usuário logado
 │   ├── validacaoPlanilha.js      # leitura, validação e tratamento da planilha
-│   ├── ui.js                      # preferência de sidebar recolhida
+│   ├── ui.js                     # preferência de sidebar recolhida
 │   └── persistenciaSessao.js     # plugin do Pinia: salva a planilha no sessionStorage
 ├── services/
 │   ├── api.js                    # instância única do Axios + interceptador de token
 │   ├── uploads.js                # POST /api/uploads/validadas
 │   ├── dashboard.js              # GET /api/dashboard e /api/dashboard/lotes
+│   ├── dashboard.fixture.js      # dados de exemplo; só carrega com VITE_DASHBOARD_FIXTURE=1
 │   ├── clientes.js               # GET /api/clientes, /filtros e /{id}
 │   ├── usuarios.js               # GET e PATCH /api/admin/usuarios
 │   └── consultores.js            # GET /consultores
@@ -297,10 +302,11 @@ back-end (`{ "erro": "...", "campos": {...} }`), para não repetir o mesmo *fall
 
 | Service | Função | Requisição |
 |---|---|---|
-| `uploads.js` | `enviarPlanilhaValidada({ arquivoNome, linhasValidas, descartadas })` | `POST /api/uploads/validadas` |
+| `uploads.js` | `enviarPlanilhaValidada({ arquivoNome, linhasValidas, descartadas, comAviso })` | `POST /api/uploads/validadas` |
 | `dashboard.js` | `obterDashboard(loteId)` | `GET /api/dashboard?loteId=` |
 | | `listarLotes()` | `GET /api/dashboard/lotes` |
 | | `ehSemPlanilha(erro)`, `estaProcessando(dados)` | Auxiliares de estado da tela |
+| | `INTERVALO_POLLING_MS`, `fixtureAtivo()` | Constante do polling (5 000 ms) e aviso da fixture |
 | `clientes.js` | `listarClientes({ busca, segmento, nivel, loteId })` | `GET /api/clientes` |
 | | `listarFiltrosClientes(loteId)` | `GET /api/clientes/filtros` |
 | | `obterCliente(id)` | `GET /api/clientes/{id}` |
@@ -321,9 +327,10 @@ nivel_cliente   → nivelCliente
 _linha          → numeroLinha
 ```
 
-O corpo enviado é `{ arquivoNome, descartadas, linhas: [...] }`. O campo `descartadas` carrega
-`totalRegistrosBloqueados`: sem ele o Java calcularia `recebidas` errado e o relatório de
-qualidade do lote ficaria incoerente.
+O corpo enviado é `{ arquivoNome, descartadas, comAviso, linhas: [...] }`. As duas contagens vêm
+dos getters da store e existem porque o Java não tem como recalculá-las: `descartadas` carrega
+`totalRegistrosBloqueados` (sem ele o `recebidas` do lote sai errado) e `comAviso` carrega
+`totalRegistrosComAviso`, que vira a coluna `upload_lote.linhas_com_aviso`.
 
 ## Vue Router
 
@@ -412,9 +419,9 @@ zero todos os meses sem contratação.
 | **Estado centralizado** | Sessão e planilha vivem no Pinia, não em `props` passadas de tela em tela — duas telas consomem o resultado da mesma validação |
 | **Fonte única de verdade** | As colunas, os segmentos e os níveis são declarados uma vez, no topo de `validacaoPlanilha.js` |
 | **Imutabilidade do dado bruto** | `tratarLinha` devolve cópia; a planilha original nunca é sobrescrita, o que viabiliza o "antes × depois" na tela |
-| **Carregamento sob demanda** | Rotas e componentes pesados entram pelo bundle do Vite; a fixture de desenvolvimento usa `import()` dinâmico para não vazar para produção |
+| **Código de desenvolvimento fora do build** | A fixture do dashboard entra por `import()` dinâmico atrás de `import.meta.env.DEV`, então não vai para o bundle de produção. As 14 rotas usam `import` estático — o app é pequeno e o ganho de *lazy loading* não compensaria a complexidade |
 | **HTML semântico** | `header`, `nav`, `main`, `section`, `table`, `form`, `ul`/`li`; `<div>` só onde não existe tag equivalente |
-| **Tailwind sem CSS próprio** | Classes utilitárias no atributo `class`, na ordem layout → tamanho → cor → borda → efeito. Cores do tema ficam em `style.css` |
+| **Tailwind sem CSS próprio** | Classes utilitárias no atributo `class`, na ordem layout → tamanho → cor → borda → efeito. Nenhum arquivo `.css` além do `style.css` de três linhas, e nenhum bloco `<style>` nos componentes |
 
 ## Configuração, execução e build
 

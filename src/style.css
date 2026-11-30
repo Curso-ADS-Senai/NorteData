@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
-/* Diga ao Tailwind v4 para escutar todos os arquivos Vue e HTML */
+/* Diga ao Tailwind v4 para escutar todos os arquivos Vue e HTML.
+   Os caminhos são relativos a este arquivo (src/): o index.html está um nível acima. */
 @source "./**/*.vue";
-@source "./index.html";
+@source "../index.html";

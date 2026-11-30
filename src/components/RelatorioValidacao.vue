@@ -295,6 +295,7 @@ async function enviarParaBackend() {
       arquivoNome: store.nomeArquivo,
       linhasValidas: store.linhasValidasTratadas,
       descartadas: store.totalRegistrosBloqueados,
+      comAviso: store.totalRegistrosComAviso,
     })
     resultadoEnvio.value = data
   } catch (e) {

@@ -43,16 +43,25 @@ const UFS_VALIDAS = [
   'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
 ]
 
-// espelha o MAPA_SEGMENTOS de ciencia-de-dados/tratamento.py, para o relatório
-// já apontar o mesmo desvio de padrão que o tratamento em Python vai corrigir depois.
+// Espelha SEGMENTOS de analytics-python/limpeza.py, para o relatório já apontar o
+// mesmo desvio que o ETL em Python vai corrigir depois. As três cópias (aqui,
+// UploadValidacaoService.java e limpeza.py) precisam ter as MESMAS chaves: sinônimo
+// que só o Python conhece é corrigido no ETL sem nunca virar aviso na tela.
 const SEGMENTOS_PADRAO = {
   ind: 'Indústria',
   industria: 'Indústria',
+  industrial: 'Indústria',
+  com: 'Comércio',
   comercio: 'Comércio',
+  serv: 'Serviços',
+  servico: 'Serviços',
   servicos: 'Serviços',
-  tecnologia: 'Tecnologia',
   saude: 'Saúde',
+  edu: 'Educação',
   educacao: 'Educação',
+  tec: 'Tecnologia',
+  ti: 'Tecnologia',
+  tecnologia: 'Tecnologia',
 }
 
 function normalizarChave(valor) {

@@ -24,7 +24,7 @@ from main import processar_lote                           # processar_lote: a ME
 # --- BLOCO 2: CONFIGURAÇÃO INICIAL DA APLICAÇÃO ---
 # Criamos o "registrador" (logger) para mensagens e instanciamos o FastAPI que vai gerenciar nossas rotas web.
 log = logging.getLogger("analytics")                      # Cria o logger específico para acompanhar os eventos da nossa API
-app = FastAPI(title="CTI Insights — ETL em Python")       # Instancia o FastAPI dando um título para a documentação automática
+app = FastAPI(title="Norte Data — ETL em Python")         # Instancia o FastAPI dando um título para a documentação automática (aparece em /docs e /redoc)
 _engine = None                                            # Variável global que vai guardar a conexão com o banco Azure (criada só na primeira vez)
 
 

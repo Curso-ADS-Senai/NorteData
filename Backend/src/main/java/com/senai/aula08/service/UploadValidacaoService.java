@@ -17,16 +17,26 @@ import org.springframework.stereotype.Service;
 // O Java não persiste nada do upload.
 @Service
 public class UploadValidacaoService {
-    // Espelha SEGMENTOS_PADRAO de src/stores/validacaoPlanilha.js — os 7 segmentos reais
-    // do projeto, não só os 3 do exemplo didático da Aula 13.
-    private static final Map<String, String> SEGMENTOS_PADRAO = Map.of(
-            "ind", "Indústria",
-            "industria", "Indústria",
-            "comercio", "Comércio",
-            "servicos", "Serviços",
-            "tecnologia", "Tecnologia",
-            "saude", "Saúde",
-            "educacao", "Educação");
+    // Espelha SEGMENTOS_PADRAO de src/stores/validacaoPlanilha.js e SEGMENTOS de
+    // analytics-python/limpeza.py — os 6 segmentos reais do projeto com todos os sinônimos,
+    // não só os 3 do exemplo didático da Aula 13. As três cópias têm as mesmas chaves:
+    // sinônimo conhecido por uma camada só passaria batido nas outras duas.
+    // Map.ofEntries em vez de Map.of: este último aceita no máximo 10 pares.
+    private static final Map<String, String> SEGMENTOS_PADRAO = Map.ofEntries(
+            Map.entry("ind", "Indústria"),
+            Map.entry("industria", "Indústria"),
+            Map.entry("industrial", "Indústria"),
+            Map.entry("com", "Comércio"),
+            Map.entry("comercio", "Comércio"),
+            Map.entry("serv", "Serviços"),
+            Map.entry("servico", "Serviços"),
+            Map.entry("servicos", "Serviços"),
+            Map.entry("saude", "Saúde"),
+            Map.entry("edu", "Educação"),
+            Map.entry("educacao", "Educação"),
+            Map.entry("tec", "Tecnologia"),
+            Map.entry("ti", "Tecnologia"),
+            Map.entry("tecnologia", "Tecnologia"));
 
     private final PythonEtlService etl;
 
@@ -57,7 +67,9 @@ public class UploadValidacaoService {
         if (!aceitas.isEmpty()) {
             int recebidas = requisicao.descartadas() + requisicao.linhas().size();
             int invalidas = requisicao.descartadas() + rejeitadas.size();
-            etl.enviar(requisicao.arquivoNome(), recebidas, invalidas, 0, aceitas);
+            // comAviso vem do front (totalRegistrosComAviso); ausente = 0.
+            int comAviso = requisicao.comAviso() == null ? 0 : requisicao.comAviso();
+            etl.enviar(requisicao.arquivoNome(), recebidas, invalidas, comAviso, aceitas);
         }
 
         String status = rejeitadas.isEmpty() ? "OK" : "PARCIAL";

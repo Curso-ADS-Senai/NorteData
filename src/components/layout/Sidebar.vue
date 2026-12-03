@@ -1,45 +1,81 @@
 <template>
-  <aside
-    class="flex flex-col shrink-0 fixed inset-y-0 left-0 z-20 h-screen bg-slate-900 text-white transition-all duration-200"
-    :class="ui.sidebarColapsada ? 'w-20' : 'w-64'"
-  >
-    <router-link
-      to="/dashboard"
-      class="flex items-center bg-white transition-all duration-200"
-      :class="ui.sidebarColapsada ? 'justify-center px-3 py-6' : 'justify-start px-6 py-6'"
-    >
-      <!-- shrink-0 evita que o flexbox comprima a largura da imagem (o que
-           distorcia a logo); a altura muda por estado e a largura segue o
-           aspect ratio natural do arquivo, sem esticar nem espremer. -->
-      <img
-        :src="ui.sidebarColapsada ? logoIcone : logoCompleto"
-        alt="Norte Data"
-        class="w-auto shrink-0 transition-all duration-200"
-        :class="ui.sidebarColapsada ? 'h-8' : 'h-20'"
-      />
-    </router-link>
+  <!-- No celular a barra é uma gaveta sobreposta; este véu escurece o conteúdo e
+       fecha o menu ao toque. A partir de md ele nunca aparece. -->
+  <div
+    v-if="ui.menuMobileAberto"
+    @click="ui.fecharMenuMobile"
+    class="fixed inset-0 z-30 bg-slate-900/60 md:hidden"
+  />
 
-    <nav class="flex flex-col flex-1 gap-1 px-4 py-6">
+  <aside
+    class="flex flex-col shrink-0 fixed inset-y-0 left-0 z-40 h-screen w-64 bg-slate-900 text-white transition-all duration-200 md:translate-x-0"
+    :class="[
+      ui.menuMobileAberto ? 'translate-x-0' : '-translate-x-full',
+      ui.sidebarColapsada ? 'md:w-20' : 'md:w-64',
+    ]"
+  >
+    <div class="flex items-center justify-between bg-white">
+      <router-link
+        to="/dashboard"
+        @click="ui.fecharMenuMobile"
+        class="flex items-center justify-start px-6 py-6 transition-all duration-200"
+        :class="ui.sidebarColapsada ? 'md:justify-center md:px-3' : ''"
+      >
+        <!-- shrink-0 evita que o flexbox comprima a largura da imagem (o que
+             distorcia a logo); a altura muda por estado e a largura segue o
+             aspect ratio natural do arquivo, sem esticar nem espremer.
+             Na gaveta do celular vale sempre a logo completa: a versão só-ícone
+             existe para a coluna estreita do desktop. -->
+        <img
+          :src="logoCompleto"
+          alt="Norte Data"
+          class="h-20 w-auto shrink-0 transition-all duration-200"
+          :class="ui.sidebarColapsada ? 'md:hidden' : ''"
+        />
+        <img
+          v-if="ui.sidebarColapsada"
+          :src="logoIcone"
+          alt="Norte Data"
+          class="hidden h-8 w-auto shrink-0 md:block"
+        />
+      </router-link>
+
+      <button
+        type="button"
+        @click="ui.fecharMenuMobile"
+        aria-label="Fechar menu"
+        class="flex items-center justify-center mr-4 h-10 w-10 shrink-0 rounded text-slate-500 transition hover:bg-gray-100 hover:text-slate-900 cursor-pointer md:hidden"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="flex flex-col flex-1 gap-1 px-4 py-6 overflow-y-auto">
       <router-link
         v-for="item in itensVisiveis"
         :key="item.to"
         :to="item.to"
         :title="item.label"
+        @click="ui.fecharMenuMobile"
         class="flex items-center gap-3 px-3 py-2 rounded text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-        :class="ui.sidebarColapsada ? 'justify-center' : ''"
+        :class="ui.sidebarColapsada ? 'md:justify-center' : ''"
         active-class="bg-slate-800 text-white"
       >
         <img v-if="item.iconeSrc" :src="item.iconeSrc" :alt="item.label" class="h-5 w-5 shrink-0 object-contain" />
         <component v-else :is="item.icone" class="h-5 w-5 shrink-0" />
-        <span v-if="!ui.sidebarColapsada">{{ item.label }}</span>
+        <span :class="ui.sidebarColapsada ? 'md:hidden' : ''">{{ item.label }}</span>
       </router-link>
     </nav>
 
+    <!-- Recolher/expandir só faz sentido na coluna fixa do desktop; na gaveta
+         quem fecha é o X ou o véu. -->
     <button
       type="button"
       @click="ui.alternarSidebar"
-      class="flex items-center gap-3 px-4 py-3 border-t border-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white cursor-pointer"
-      :class="ui.sidebarColapsada ? 'justify-center' : ''"
+      class="hidden items-center gap-3 px-4 py-3 border-t border-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white cursor-pointer md:flex"
+      :class="ui.sidebarColapsada ? 'md:justify-center' : ''"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -48,20 +84,21 @@
       >
         <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7M19 19l-7-7 7-7" />
       </svg>
-      <span v-if="!ui.sidebarColapsada">Recolher menu</span>
+      <span :class="ui.sidebarColapsada ? 'md:hidden' : ''">Recolher menu</span>
     </button>
 
     <router-link
       to="/perfil"
       title="Meu Perfil"
+      @click="ui.fecharMenuMobile"
       class="flex items-center gap-3 px-4 py-4 border-t border-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-      :class="ui.sidebarColapsada ? 'justify-center' : ''"
+      :class="ui.sidebarColapsada ? 'md:justify-center' : ''"
       active-class="bg-slate-800 text-white"
     >
       <span class="flex items-center justify-center h-8 w-8 shrink-0 rounded-full bg-slate-700 text-slate-300">
         <img :src="iconePerfil" alt="" class="h-5 w-5 object-contain" />
       </span>
-      <span v-if="!ui.sidebarColapsada">Meu Perfil</span>
+      <span :class="ui.sidebarColapsada ? 'md:hidden' : ''">Meu Perfil</span>
     </router-link>
 
     <button
@@ -69,17 +106,17 @@
       @click="sair"
       title="Sair"
       class="flex items-center gap-3 px-4 py-4 border-t border-slate-800 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white cursor-pointer"
-      :class="ui.sidebarColapsada ? 'justify-center' : ''"
+      :class="ui.sidebarColapsada ? 'md:justify-center' : ''"
     >
       <img :src="iconeLogout" alt="" class="h-5 w-5 shrink-0 object-contain" />
-      <span v-if="!ui.sidebarColapsada">Sair</span>
+      <span :class="ui.sidebarColapsada ? 'md:hidden' : ''">Sair</span>
     </button>
   </aside>
 </template>
 
 <script setup>
-import { h, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { h, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '../../stores/ui.js'
 import { useAuthStore } from '../../stores/auth.js'
 import logoCompleto from '../../assets/logo/nortedata_logoenome-semfundo.png'
@@ -95,8 +132,10 @@ import iconeLogout from '../../assets/logo/iconessidebar/iconelogout.png'
 const ui = useUiStore()
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 function sair() {
+  ui.fecharMenuMobile()
   auth.logout()
   router.push('/login')
 }
@@ -126,4 +165,8 @@ const itens = [
 const itensVisiveis = computed(() =>
   itens.filter((item) => !item.admin || auth.usuario?.perfil === 'ADMIN')
 )
+
+// Rede de segurança: navegação por qualquer outro caminho (botão de uma tela,
+// voltar do navegador) também fecha a gaveta.
+watch(() => route.fullPath, ui.fecharMenuMobile)
 </script>

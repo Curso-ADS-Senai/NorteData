@@ -69,35 +69,37 @@
       <section class="grid gap-4 mt-4 lg:grid-cols-2">
         <article class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="font-bold text-slate-900">Clientes por segmento</h2>
-          <div class="mt-4">
+          <!-- Altura fixa no container em vez de aspect ratio no Chart.js: numa
+               tela estreita a proporção virava uma tarja de poucos pixels. -->
+          <div class="mt-4 h-64">
             <Bar :data="dadosSegmento" :options="opcoesBarra" />
           </div>
         </article>
 
         <article class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="font-bold text-slate-900">Clientes por nível (A/B/C)</h2>
-          <div class="max-w-xs mx-auto mt-4">
+          <div class="max-w-xs mx-auto mt-4 h-64">
             <Doughnut :data="dadosNivel" :options="opcoesRosca" />
           </div>
         </article>
 
         <article class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="font-bold text-slate-900">Faturamento por consultor</h2>
-          <div class="mt-4">
+          <div class="mt-4 h-64">
             <Bar :data="dadosConsultor" :options="opcoesBarraMoeda" />
           </div>
         </article>
 
         <article class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="font-bold text-slate-900">Serviços mais contratados</h2>
-          <div class="mt-4">
+          <div class="mt-4 h-64">
             <Bar :data="dadosServico" :options="opcoesBarraDeitada" />
           </div>
         </article>
 
         <article class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm lg:col-span-2">
           <h2 class="font-bold text-slate-900">Contratações por mês</h2>
-          <div class="mt-4">
+          <div class="mt-4 h-64 lg:h-72">
             <Line :data="dadosMes" :options="opcoesLinha" />
           </div>
         </article>
@@ -108,7 +110,7 @@
         class="p-5 mt-4 bg-white rounded-lg border border-gray-200 shadow-sm overflow-x-auto"
       >
         <h2 class="font-bold text-slate-900">Maiores clientes</h2>
-        <table class="w-full mt-4 text-sm">
+        <table class="w-full min-w-2xl mt-4 text-sm">
           <thead>
             <tr class="text-left text-gray-500 border-b border-gray-200">
               <th class="py-2 pr-4 font-medium">Código</th>
@@ -263,14 +265,19 @@ const dadosMes = computed(() => ({
   ],
 }))
 
+// maintainAspectRatio: false em todos — quem manda na altura é a classe do
+// container (h-64), não a proporção do canvas. Sem isso, no celular a largura
+// pequena multiplicada pela proporção dava gráficos ilegíveis.
 const opcoesBarra = {
   responsive: true,
+  maintainAspectRatio: false,
   plugins: { legend: { display: false } },
   scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
 }
 
 const opcoesBarraDeitada = {
   responsive: true,
+  maintainAspectRatio: false,
   indexAxis: 'y',
   plugins: { legend: { display: false } },
   scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
@@ -279,6 +286,7 @@ const opcoesBarraDeitada = {
 // Faturamento em reais: eixo abreviado ("4,8 mi") e tooltip com o valor cheio.
 const opcoesBarraMoeda = {
   responsive: true,
+  maintainAspectRatio: false,
   indexAxis: 'y',
   plugins: {
     legend: { display: false },
@@ -289,14 +297,13 @@ const opcoesBarraMoeda = {
 
 const opcoesRosca = {
   responsive: true,
+  maintainAspectRatio: false,
   plugins: { legend: { position: 'bottom' } },
 }
 
 const opcoesLinha = {
   responsive: true,
-  // Ocupa as duas colunas: sem isto a proporção padrão (2:1) deixaria o
-  // gráfico com a altura de meia tela.
-  aspectRatio: 4,
+  maintainAspectRatio: false,
   plugins: { legend: { display: false } },
   scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
 }

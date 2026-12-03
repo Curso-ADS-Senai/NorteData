@@ -9,6 +9,9 @@ const CHAVE = 'ui.sidebarColapsada'
 export const useUiStore = defineStore('ui', {
   state: () => ({
     sidebarColapsada: localStorage.getItem(CHAVE) === '1',
+    // No celular a sidebar é uma gaveta sobreposta, não uma coluna. Este estado
+    // não é persistido de propósito: cada visita começa com o menu fechado.
+    menuMobileAberto: false,
   }),
 
   actions: {
@@ -19,6 +22,14 @@ export const useUiStore = defineStore('ui', {
     definirSidebarColapsada(colapsada) {
       this.sidebarColapsada = colapsada
       localStorage.setItem(CHAVE, colapsada ? '1' : '0')
+    },
+
+    alternarMenuMobile() {
+      this.menuMobileAberto = !this.menuMobileAberto
+    },
+
+    fecharMenuMobile() {
+      this.menuMobileAberto = false
     },
   },
 })

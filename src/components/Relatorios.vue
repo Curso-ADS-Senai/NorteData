@@ -68,8 +68,10 @@
           {{ clientes.length }} cliente(s){{ loteId ? ` no lote ${loteId}` : '' }}.
         </p>
 
+        <!-- min-w maior que o celular: sem isso o w-full encolhe a tabela até
+             caber e esmaga as 8 colunas, em vez de habilitar o scroll lateral. -->
         <div class="overflow-x-auto">
-          <table class="w-full mt-2 text-sm">
+          <table class="w-full min-w-3xl mt-2 text-sm">
             <thead>
               <tr class="text-left text-gray-500 border-b border-gray-200">
                 <th class="py-2 pr-4 font-medium">Código</th>

@@ -1,12 +1,12 @@
 <template>
   <div class="flex flex-col min-h-screen">
-    <main class="flex-1 px-6 pt-10 pb-16 sm:px-10">
+    <main class="flex-1 px-4 pt-8 pb-16 sm:px-10 sm:pt-10">
     <div class="flex flex-col items-center text-center">
-      <div class="flex items-center gap-4">
+      <div class="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
         <button type="button" @click="voltarLandingPage" class="cursor-pointer">
-          <img :src="logo3" alt="Norte Data" class="h-16 sm:h-20" />
+          <img :src="logo3" alt="Norte Data" class="h-14 w-auto sm:h-20" />
         </button>
-        <h1 class="text-3xl font-extrabold text-slate-900 sm:text-4xl">Crie sua Conta na Norte Data</h1>
+        <h1 class="text-2xl font-extrabold text-slate-900 sm:text-4xl">Crie sua Conta na Norte Data</h1>
       </div>
       <p class="mt-2 text-gray-600">Transforme seus dados em estratégias.</p>
     </div>

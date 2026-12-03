@@ -1,7 +1,13 @@
 <template>
-  <header class="flex justify-between items-center px-6 py-4 sm:px-10 bg-white shadow h-20">
-    <img :src="logo" alt="Norte Data" class="h-20 sm:h-24" />
-    <nav class="hidden md:flex gap-8 font-medium text-slate-900">
+  <!-- Sem altura fixa (a logo h-20/h-24 estourava o h-20 do header) e com
+       flex-wrap: no celular os links caem para uma segunda linha em vez de
+       desaparecerem, porque são a única navegação da landing. -->
+  <header class="flex flex-wrap gap-3 justify-between items-center px-4 py-3 sm:px-10 bg-white shadow">
+    <img :src="logo" alt="Norte Data" class="h-12 w-auto sm:h-16" />
+
+    <nav
+      class="flex flex-wrap gap-x-5 gap-y-1 justify-center order-last w-full font-medium text-slate-900 md:gap-8 md:order-none md:w-auto"
+    >
       <a href="#inicio" class="hover:text-red-600">Início</a>
       <a href="#solucao" class="hover:text-red-600">Solução</a>
       <a href="#recursos" class="hover:text-red-600">Recursos</a>
@@ -11,7 +17,7 @@
     <button
       type="button"
       @click="acessarSistema"
-      class="px-5 py-2 font-semibold bg-slate-900 text-white rounded transition hover:bg-slate-800 cursor-pointer"
+      class="px-4 py-2 text-sm font-semibold bg-slate-900 text-white rounded transition hover:bg-slate-800 cursor-pointer sm:px-5 sm:text-base"
     >
       Acessar Plataforma
     </button>

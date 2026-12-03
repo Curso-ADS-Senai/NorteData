@@ -11,7 +11,7 @@
           <h1 class="text-2xl font-bold text-slate-900">Relatório de Validação</h1>
           <p class="mt-1 text-gray-600">Arquivo analisado: {{ store.nomeArquivo }}</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2 mt-3 sm:mt-0">
           <button
             type="button"
             :disabled="enviando || store.totalRegistrosValidos === 0"
@@ -44,7 +44,7 @@
         </ul>
       </div>
 
-      <section class="grid gap-4 mt-6 sm:grid-cols-4">
+      <section class="grid gap-4 mt-6 grid-cols-2 sm:grid-cols-4">
         <article class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="text-sm text-gray-500">Total de Registros</h2>
           <p class="mt-1 text-2xl font-bold text-slate-900">{{ store.totalRegistros }}</p>
@@ -67,11 +67,11 @@
         <h2 class="font-bold text-slate-900">Dados da Planilha</h2>
         <p class="mt-1 text-sm text-gray-500">Campos com contorno vermelho indicam um erro encontrado naquele registro.</p>
         <div class="overflow-x-auto mt-4">
-          <table class="w-full text-sm">
+          <table class="w-full min-w-4xl text-sm">
             <thead>
               <tr class="text-left text-gray-500 border-b border-gray-200">
                 <th class="py-2 pr-4 font-medium">Linha</th>
-                <th v-for="campo in colunasPlanilha" :key="campo" class="py-2 pr-4 font-medium">
+                <th v-for="campo in colunasPlanilha" :key="campo" class="py-2 pr-4 font-medium whitespace-nowrap">
                   {{ CAMPOS_LABELS[campo] ?? campo }}
                 </th>
               </tr>
@@ -115,7 +115,7 @@
             Versão da planilha já com segmento e nível padronizados (ex: "IND." → "Indústria"). A planilha original não é alterada.
           </p>
 
-          <div class="flex gap-4 mt-4 text-sm">
+          <div class="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-sm">
             <p class="text-slate-900">Total de clientes: <span class="font-semibold">{{ store.totalClientes }}</span></p>
             <p class="text-slate-900">Nível A: <span class="font-semibold">{{ store.clientesPorNivel.A }}</span></p>
             <p class="text-slate-900">Nível B: <span class="font-semibold">{{ store.clientesPorNivel.B }}</span></p>
@@ -123,11 +123,11 @@
           </div>
 
           <div class="overflow-x-auto mt-4">
-            <table class="w-full text-sm">
+            <table class="w-full min-w-4xl text-sm">
               <thead>
                 <tr class="text-left text-gray-500 border-b border-gray-200">
                   <th class="py-2 pr-4 font-medium">Linha</th>
-                  <th v-for="campo in colunasPlanilha" :key="campo" class="py-2 pr-4 font-medium">
+                  <th v-for="campo in colunasPlanilha" :key="campo" class="py-2 pr-4 font-medium whitespace-nowrap">
                     {{ CAMPOS_LABELS[campo] ?? campo }}
                   </th>
                 </tr>
@@ -209,27 +209,29 @@
             </select>
           </div>
 
-          <table class="w-full mt-4 text-sm">
-            <thead>
-              <tr class="text-left text-gray-500 border-b border-gray-200">
-                <th class="py-2 pr-4 font-medium">Linha</th>
-                <th class="py-2 pr-4 font-medium">Campo</th>
-                <th class="py-2 pr-4 font-medium">Tipo</th>
-                <th class="py-2 pr-4 font-medium">Descrição</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(erro, indice) in errosFiltrados" :key="indice" class="border-b border-gray-100 last:border-0">
-                <td class="py-2 pr-4 text-slate-900">{{ erro.linha }}</td>
-                <td class="py-2 pr-4 text-slate-900">{{ CAMPOS_LABELS[erro.campo] ?? erro.campo }}</td>
-                <td class="py-2 pr-4 text-gray-600">{{ TIPOS_ERRO_LABELS[erro.tipo] ?? erro.tipo }}</td>
-                <td class="py-2 pr-4 text-gray-600">{{ erro.descricao }}</td>
-              </tr>
-              <tr v-if="errosFiltrados.length === 0">
-                <td colspan="4" class="py-4 text-center text-gray-500">Nenhum erro encontrado.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-2xl mt-4 text-sm">
+              <thead>
+                <tr class="text-left text-gray-500 border-b border-gray-200">
+                  <th class="py-2 pr-4 font-medium">Linha</th>
+                  <th class="py-2 pr-4 font-medium">Campo</th>
+                  <th class="py-2 pr-4 font-medium">Tipo</th>
+                  <th class="py-2 pr-4 font-medium">Descrição</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(erro, indice) in errosFiltrados" :key="indice" class="border-b border-gray-100 last:border-0">
+                  <td class="py-2 pr-4 text-slate-900">{{ erro.linha }}</td>
+                  <td class="py-2 pr-4 text-slate-900">{{ CAMPOS_LABELS[erro.campo] ?? erro.campo }}</td>
+                  <td class="py-2 pr-4 text-gray-600">{{ TIPOS_ERRO_LABELS[erro.tipo] ?? erro.tipo }}</td>
+                  <td class="py-2 pr-4 text-gray-600">{{ erro.descricao }}</td>
+                </tr>
+                <tr v-if="errosFiltrados.length === 0">
+                  <td colspan="4" class="py-4 text-center text-gray-500">Nenhum erro encontrado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </template>
       </section>
     </template>

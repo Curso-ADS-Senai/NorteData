@@ -14,48 +14,50 @@
 
       <p v-if="erro" class="mt-4 text-sm text-red-600">{{ erro }}</p>
 
-      <table v-else class="w-full mt-4 text-sm">
-        <thead>
-          <tr class="text-left text-gray-500 border-b border-gray-200">
-            <th class="py-2 pr-4">Nome</th>
-            <th class="py-2 pr-4">E-mail</th>
-            <th class="py-2 pr-4">Perfil</th>
-            <th class="py-2 pr-4">Status</th>
-            <th class="py-2 pr-4">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="usuario in usuarios" :key="usuario.id" class="border-b border-gray-100 last:border-0">
-            <td class="py-2 pr-4 text-slate-900">{{ usuario.nome }}</td>
-            <td class="py-2 pr-4 text-slate-900">{{ usuario.email }}</td>
-            <td class="py-2 pr-4 text-slate-900">{{ usuario.perfil }}</td>
-            <td class="py-2 pr-4 text-slate-900">{{ usuario.status }}</td>
-            <td class="py-2 pr-4">
-              <button
-                v-if="usuario.status !== 'ATIVO'"
-                type="button"
-                :disabled="atualizandoId === usuario.id"
-                @click="alterarStatus(usuario, 'ATIVO')"
-                class="mr-2 font-semibold text-green-600 hover:text-green-700 disabled:opacity-50 cursor-pointer"
-              >
-                Aprovar
-              </button>
-              <button
-                v-if="usuario.status !== 'BLOQUEADO'"
-                type="button"
-                :disabled="atualizandoId === usuario.id"
-                @click="alterarStatus(usuario, 'BLOQUEADO')"
-                class="font-semibold text-red-600 hover:text-red-700 disabled:opacity-50 cursor-pointer"
-              >
-                Bloquear
-              </button>
-            </td>
-          </tr>
-          <tr v-if="usuarios.length === 0">
-            <td colspan="5" class="py-4 text-center text-gray-500">Nenhum usuário encontrado.</td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="overflow-x-auto">
+        <table class="w-full min-w-2xl mt-4 text-sm">
+          <thead>
+            <tr class="text-left text-gray-500 border-b border-gray-200">
+              <th class="py-2 pr-4">Nome</th>
+              <th class="py-2 pr-4">E-mail</th>
+              <th class="py-2 pr-4">Perfil</th>
+              <th class="py-2 pr-4">Status</th>
+              <th class="py-2 pr-4">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="usuario in usuarios" :key="usuario.id" class="border-b border-gray-100 last:border-0">
+              <td class="py-2 pr-4 text-slate-900">{{ usuario.nome }}</td>
+              <td class="py-2 pr-4 text-slate-900">{{ usuario.email }}</td>
+              <td class="py-2 pr-4 text-slate-900">{{ usuario.perfil }}</td>
+              <td class="py-2 pr-4 text-slate-900">{{ usuario.status }}</td>
+              <td class="py-2 pr-4 whitespace-nowrap">
+                <button
+                  v-if="usuario.status !== 'ATIVO'"
+                  type="button"
+                  :disabled="atualizandoId === usuario.id"
+                  @click="alterarStatus(usuario, 'ATIVO')"
+                  class="mr-2 font-semibold text-green-600 hover:text-green-700 disabled:opacity-50 cursor-pointer"
+                >
+                  Aprovar
+                </button>
+                <button
+                  v-if="usuario.status !== 'BLOQUEADO'"
+                  type="button"
+                  :disabled="atualizandoId === usuario.id"
+                  @click="alterarStatus(usuario, 'BLOQUEADO')"
+                  class="font-semibold text-red-600 hover:text-red-700 disabled:opacity-50 cursor-pointer"
+                >
+                  Bloquear
+                </button>
+              </td>
+            </tr>
+            <tr v-if="usuarios.length === 0">
+              <td colspan="5" class="py-4 text-center text-gray-500">Nenhum usuário encontrado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </AppLayout>
 </template>

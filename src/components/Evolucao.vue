@@ -58,7 +58,11 @@
       <template v-else>
         <section class="p-5 mt-4 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="font-bold text-slate-900">Novos clientes por mês</h2>
-          <Line :data="dadosNovos" :options="opcoesLinha" class="mt-4" />
+          <!-- Altura pelo container, não por aspect ratio do canvas: numa tela
+               estreita a proporção 3:1 achatava o gráfico. -->
+          <div class="mt-4 h-64 lg:h-72">
+            <Line :data="dadosNovos" :options="opcoesLinha" />
+          </div>
         </section>
 
         <section class="p-5 mt-4 bg-white rounded-lg border border-gray-200 shadow-sm">
@@ -67,12 +71,16 @@
             Total de clientes na carteira ao fim de cada mês — sempre contado desde o início da
             base, mesmo com o filtro de ano aplicado.
           </p>
-          <Line :data="dadosAcumulado" :options="opcoesLinha" class="mt-4" />
+          <div class="mt-4 h-64 lg:h-72">
+            <Line :data="dadosAcumulado" :options="opcoesLinha" />
+          </div>
         </section>
 
         <section class="p-5 mt-4 bg-white rounded-lg border border-gray-200 shadow-sm">
           <h2 class="font-bold text-slate-900">Faturamento contratado por mês</h2>
-          <Bar :data="dadosFaturamento" :options="opcoesBarraMoeda" class="mt-4" />
+          <div class="mt-4 h-64 lg:h-72">
+            <Bar :data="dadosFaturamento" :options="opcoesBarraMoeda" />
+          </div>
         </section>
       </template>
     </template>
@@ -170,16 +178,17 @@ const dadosFaturamento = computed(() => ({
   ],
 }))
 
+// maintainAspectRatio: false — a altura vem da classe do container (h-64).
 const opcoesLinha = {
   responsive: true,
-  aspectRatio: 3,
+  maintainAspectRatio: false,
   plugins: { legend: { display: false } },
   scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
 }
 
 const opcoesBarraMoeda = {
   responsive: true,
-  aspectRatio: 3,
+  maintainAspectRatio: false,
   plugins: {
     legend: { display: false },
     tooltip: { callbacks: { label: (ctx) => moeda(ctx.parsed.y) } },

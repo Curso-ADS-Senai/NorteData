@@ -68,22 +68,24 @@
           opcional no template da planilha.
         </p>
 
-        <table v-else class="w-full mt-4 text-sm">
-          <thead>
-            <tr class="text-left text-gray-500 border-b border-gray-200">
-              <th class="py-2 pr-4 font-medium">Serviço</th>
-              <th class="py-2 pr-4 font-medium">Contratado em</th>
-              <th v-if="temValor" class="py-2 pr-4 font-medium text-right">Valor</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(contrato, indice) in contratos" :key="indice" class="border-b border-gray-100 last:border-0">
-              <td class="py-2 pr-4 font-medium text-slate-900">{{ contrato.servico }}</td>
-              <td class="py-2 pr-4 text-gray-600">{{ data(contrato.dataContratacao) }}</td>
-              <td v-if="temValor" class="py-2 pr-4 text-right text-slate-900">{{ moeda(contrato.valor) }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full min-w-md mt-4 text-sm">
+            <thead>
+              <tr class="text-left text-gray-500 border-b border-gray-200">
+                <th class="py-2 pr-4 font-medium">Serviço</th>
+                <th class="py-2 pr-4 font-medium">Contratado em</th>
+                <th v-if="temValor" class="py-2 pr-4 font-medium text-right">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(contrato, indice) in contratos" :key="indice" class="border-b border-gray-100 last:border-0">
+                <td class="py-2 pr-4 font-medium text-slate-900">{{ contrato.servico }}</td>
+                <td class="py-2 pr-4 text-gray-600">{{ data(contrato.dataContratacao) }}</td>
+                <td v-if="temValor" class="py-2 pr-4 text-right text-slate-900">{{ moeda(contrato.valor) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </AppLayout>

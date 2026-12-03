@@ -21,7 +21,7 @@
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="w-full min-w-3xl text-sm">
           <thead>
             <tr class="text-left text-gray-500 border-b border-gray-200">
               <th class="py-2 pr-4 font-medium">Arquivo</th>
